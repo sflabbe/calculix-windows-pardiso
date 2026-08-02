@@ -410,5 +410,4 @@ Este repositorio contiene solo scripts, documentación, ejemplos y configuració
 - Los scripts de este repositorio se publican bajo licencia MIT.
 
 Antes de redistribuir una carpeta `dist/`, revisa las licencias de runtime aplicables a tu uso.
-#   c a l c u l i x - w i n d o w s - p a r d i s o  
- 
+#
