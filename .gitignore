@@ -1,0 +1,14 @@
+/build/CalculiX/
+/build/logs/
+/dist/
+*.o
+*.a
+*.exe
+*.dll
+*.lib
+*.log
+*.dat
+*.frd
+*.sta
+*.cvg
+*.12d

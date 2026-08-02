@@ -1,0 +1,80 @@
+SHELL := /usr/bin/bash
+
+CC := gcc
+FC := gfortran
+AR := ar
+RANLIB := ranlib
+
+MKLROOT ?= /c/Program Files (x86)/Intel/oneAPI/mkl/latest
+
+CPPDEFS := \
+        -DARCH=Linux \
+        -DPARDISO \
+        -DARPACK \
+        -DMATRIXSTORAGE \
+        -DNETWORKOUT
+
+CFLAGS := \
+        -O2 \
+        -pipe \
+        -Wall \
+        -fopenmp \
+        $(CPPDEFS) \
+        -I. \
+        -I"$(MKLROOT)/include"
+
+FFLAGS := \
+        -O2 \
+        -pipe \
+        -std=legacy \
+        -fallow-argument-mismatch \
+        -fno-range-check \
+        -ffixed-line-length-none \
+        -fopenmp \
+        -cpp
+
+LDFLAGS := \
+        -fopenmp
+
+LIBS := \
+        "$(MKLROOT)/lib/mkl_rt.lib" \
+        -larpack \
+        -lopenblas \
+        -lwinpthread \
+        -lm
+
+include Makefile.inc
+
+SCCXMAIN := CalculiX.c
+
+OCCXF := $(SCCXF:.f=.o)
+OCCXC := $(SCCXC:.c=.o)
+OCCXMAIN := $(SCCXMAIN:.c=.o)
+
+TARGET := ccx_pardiso.exe
+
+.PHONY: all clean
+
+all: $(TARGET)
+
+%.o: %.c
+	$(CC) $(CFLAGS) -c $< -o $@
+
+%.o: %.f
+	$(FC) $(FFLAGS) -c $< -o $@
+
+CalculiX.a: $(OCCXF) $(OCCXC)
+	rm -f $@ objects.rsp
+	printf '%s\n' $^ > objects.rsp
+	$(AR) rcs $@ @objects.rsp
+	$(RANLIB) $@
+
+$(TARGET): $(OCCXMAIN) CalculiX.a
+	$(FC) $(LDFLAGS) \
+		-o $@ \
+		$(OCCXMAIN) \
+		CalculiX.a \
+		$(LIBS)
+
+clean:
+	rm -f *.o *.a *.exe objects.rsp
